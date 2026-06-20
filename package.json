@@ -1,0 +1,23 @@
+{
+  "name": "bigquery-release-notes-explorer",
+  "version": "1.0.0",
+  "description": "A web application to explore BigQuery release notes and tweet updates.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "keywords": [
+    "bigquery",
+    "google-cloud",
+    "release-notes",
+    "express",
+    "twitter",
+    "x"
+  ],
+  "author": "Antigravity",
+  "license": "ISC"
+}

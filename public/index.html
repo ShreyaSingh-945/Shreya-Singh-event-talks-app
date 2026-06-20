@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Explorer</title>
+    <!-- Google Fonts for premium design -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for high-quality developer icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Subtle premium backdrop glow -->
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="bq-logo-icon">
+                    <i class="fa-solid fa-square-rss"></i>
+                    <div class="pulse-ring"></div>
+                </div>
+                <div>
+                    <h1>BigQuery Release Explorer</h1>
+                    <p class="subtitle">Track Google Cloud BigQuery updates, features, and announcements</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <i class="fa-solid fa-arrows-rotate" id="refresh-icon"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats & Controls Panel -->
+        <section class="dashboard-controls">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search features, commands, parameters..." autocomplete="off">
+                <button id="clear-search" class="clear-btn" style="display: none;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="filter-group">
+                <button class="filter-btn active" data-type="all">All Updates</button>
+                <button class="filter-btn" data-type="feature"><span class="badge-dot feature-dot"></span>Features</button>
+                <button class="filter-btn" data-type="announcement"><span class="badge-dot announcement-dot"></span>Announcements</button>
+                <button class="filter-btn" data-type="deprecation"><span class="badge-dot deprecation-dot"></span>Deprecations</button>
+                <button class="filter-btn" data-type="fixed"><span class="badge-dot fixed-dot"></span>Bug Fixes</button>
+            </div>
+        </section>
+
+        <!-- Status Bar -->
+        <div id="feed-info" class="feed-info-bar" style="display: none;">
+            <span id="feed-status"><i class="fa-solid fa-circle-check"></i> Loaded <strong id="entries-count">0</strong> updates</span>
+            <span class="source-link">Source: <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener">XML Feed <i class="fa-solid fa-arrow-up-right-from-square"></i></a></span>
+        </div>
+
+        <!-- Release Notes Container -->
+        <main class="feed-container">
+            <!-- Loading -->
+            <div id="loading-state" class="status-view">
+                <div class="spinner-large"></div>
+                <p>Fetching BigQuery release notes...</p>
+                <span class="loading-subtext">Connecting to Google Cloud feed proxy</span>
+            </div>
+
+            <!-- Error -->
+            <div id="error-state" class="status-view" style="display: none;">
+                <div class="error-icon">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+                <h3>Failed to load release notes</h3>
+                <p id="error-message">Could not fetch updates from the feed server.</p>
+                <button id="retry-btn" class="btn btn-secondary">
+                    <i class="fa-solid fa-rotate-right"></i> Try Again
+                </button>
+            </div>
+
+            <!-- Empty -->
+            <div id="empty-state" class="status-view" style="display: none;">
+                <div class="empty-icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <h3>No matching updates</h3>
+                <p>Try refining your search keyword or switching categories.</p>
+                <button id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
+            </div>
+
+            <!-- Release Notes Grid -->
+            <div id="notes-grid" class="notes-grid" style="display: none;">
+                <!-- Filled dynamically by JavaScript -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Explorer &bull; Built with Node.js Express &amp; Vanilla Web Stack</p>
+        </footer>
+    </div>
+
+    <!-- Twitter Intent Modal -->
+    <div id="tweet-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-area">
+                    <i class="fa-brands fa-x-twitter x-logo-modal"></i>
+                    <h3>Share on Twitter / X</h3>
+                </div>
+                <button class="modal-close-btn" id="close-modal-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="note-context-preview">
+                    <div class="context-header">
+                        <span id="modal-note-date" class="context-date">Date</span>
+                        <span id="modal-note-type" class="badge-tag">Type</span>
+                    </div>
+                    <p id="modal-note-snippet" class="context-text">Preview snippet of release note</p>
+                </div>
+                
+                <div class="composer-container">
+                    <label for="tweet-textarea">Compose your tweet:</label>
+                    <textarea id="tweet-textarea" rows="5" maxlength="280"></textarea>
+                    
+                    <div class="composer-meta">
+                        <span id="char-counter" class="char-counter">0 / 280</span>
+                        <span class="character-warning" id="char-warning-msg" style="display: none;">Approaching limit</span>
+                    </div>
+                </div>
+
+                <div class="tweet-tips">
+                    <p><i class="fa-solid fa-lightbulb"></i> <strong>Tip:</strong> Keep your tweet concise. The official BigQuery release notes URL is automatically appended to help your followers read more.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-tweet-btn" class="btn btn-secondary-outline">Cancel</button>
+                <button id="submit-tweet-btn" class="btn btn-twitter-submit">
+                    <i class="fa-brands fa-x-twitter"></i> Post Update
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- App Logic -->
+    <script src="js/app.js"></script>
+</body>
+</html>
